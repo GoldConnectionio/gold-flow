@@ -478,3 +478,75 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ============================================================
+   Gold Flow look - espresso pill, Nova Alive glow (approved mockup 2026-12-17).
+   Kept as one block at the end so upstream Handy updates merge cleanly.
+   The wave palette is a set of variables, ready for the color option
+   (Nova Alive glow, Viral Finder orange-gold, Champagne, Rose gold, Ice, Mint).
+   ============================================================ */
+:root {
+  --ov-halo-pad: 8px;
+  --gf-espresso: #0b0604;
+  --gf-cream: #f5ebdd;
+  --gf-muted: #c9b8a4;
+  --gf-amber: #f1a158;
+  --gf-core: #ffe6cf;
+  --gf-tip: #d05f5b;
+  --gf-ring: rgba(241, 161, 88, 0.6);
+  --gf-halo: rgba(241, 161, 88, 0.14);
+  --gf-glow: rgba(241, 161, 88, 0.35);
+  --s-surface: var(--gf-espresso);
+  --s-accent: var(--gf-amber);
+  --s-accent-soft: rgba(241, 161, 88, 0.25);
+  --s-muted: var(--gf-muted);
+  --s-faint: var(--gf-muted);
+  --s-border: var(--gf-ring);
+}
+.ov-stage {
+  padding: var(--ov-halo-pad);
+}
+.scard {
+  color: var(--gf-cream);
+  /* box-shadow draws outside the card even with overflow: hidden. */
+  box-shadow:
+    0 0 0 3px var(--gf-halo),
+    0 0 14px var(--gf-glow);
+}
+.scard .stext-cap,
+.scard .swork-label,
+.scard .nlabel {
+  color: var(--gf-cream);
+}
+.swave {
+  gap: 2px;
+  height: 26px;
+}
+.swave i {
+  width: 3px;
+  max-height: 26px;
+  border-radius: 2px;
+}
+.swave i.core {
+  background: linear-gradient(180deg, #ffe6cf, #ffd3a8 50%, #ffe6cf);
+}
+.swave i.mid {
+  background: linear-gradient(180deg, #ffc48a, var(--gf-amber) 50%, #ffc48a);
+}
+.swave i.tip {
+  background: linear-gradient(
+    180deg,
+    var(--gf-amber),
+    var(--gf-tip) 50%,
+    var(--gf-amber)
+  );
+}
+.sspinner {
+  border-color: rgba(241, 161, 88, 0.25);
+  border-top-color: var(--gf-amber);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sdot.ready {
+    animation: none;
+  }
+}

@@ -29,7 +29,16 @@ const isNoticeState = (state: OverlayState) =>
 
 // Number of reactive bars in the waveform (the simple, smoothed style shared by
 // every overlay form). Mic levels arrive as 16 FFT buckets; we take the first N.
-const WAVE_BARS = 9;
+const WAVE_BARS = 7;
+// Gold Flow mirrored pill: the 7 levels are drawn outward from a center bar
+// (6..1, 0, 1..6 = 13 bars), and each bar grows up and down from the midline.
+const mirrorLevels = (lv: number[]) => [...lv.slice(1).reverse(), ...lv];
+const MIRROR_CENTER = WAVE_BARS - 1;
+// Tone by distance from the center: peach-white core, amber middle, coral tips.
+const barTone = (i: number) => {
+  const d = Math.abs(i - MIRROR_CENTER);
+  return d <= 1 ? "core" : d <= 4 ? "mid" : "tip";
+};
 
 // Only call out a model load in the Live preview once it has run this long.
 // Warm loads finish in well under this (~0.2s on Apple Silicon, ~1.5s on a
@@ -282,14 +291,21 @@ const RecordingOverlay: React.FC = () => {
   // ---- Shared building blocks (one visual language for every overlay form) ----
   const waveform = (
     <div className={`swave ${captureReady ? "ready" : "arming"}`}>
-      {levels.map((v, i) => (
-        <i
-          key={i}
-          style={{
-            height: `${Math.max(3, Math.min(18, 3 + Math.pow(v, 0.7) * 15))}px`,
-          }}
-        />
-      ))}
+      {mirrorLevels(levels).map((v, i) => {
+        // Envelope: the middle bars may reach full height, the outer ones less,
+        // so the pill reads as one breathing shape even in silence.
+        const d = Math.abs(i - MIRROR_CENTER) / MIRROR_CENTER;
+        const cap = 4 + 20 * (1 - d * d * 0.7);
+        return (
+          <i
+            key={i}
+            className={barTone(i)}
+            style={{
+              height: `${Math.max(3, Math.min(cap, 3 + Math.pow(v, 0.7) * cap))}px`,
+            }}
+          />
+        );
+      })}
     </div>
   );
 
