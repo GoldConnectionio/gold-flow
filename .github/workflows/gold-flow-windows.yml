@@ -1,0 +1,22 @@
+name: "Gold Flow - Windows build"
+
+# Builds the Windows installer on every push to main and on demand.
+# No code signing yet: Windows SmartScreen shows "More info > Run anyway" on first install.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build.yml
+    with:
+      platform: "windows-latest"
+      target: "x86_64-pc-windows-msvc"
+      build-args: ""
+      sign-binaries: false
+      asset-prefix: "gold-flow"
+      upload-artifacts: true
+    secrets: inherit
