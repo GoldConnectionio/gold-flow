@@ -34,6 +34,10 @@ const WAVE_BARS = 7;
 // (6..1, 0, 1..6 = 13 bars), and each bar grows up and down from the midline.
 const mirrorLevels = (lv: number[]) => [...lv.slice(1).reverse(), ...lv];
 const MIRROR_CENTER = WAVE_BARS - 1;
+// Auto-gain: levels are divided by the loudest recent level, which fades back
+// toward AGC_FLOOR when the room is quiet (about 2 s at 30 updates a second).
+const AGC_FLOOR = 0.06;
+const AGC_DECAY = 0.985;
 // Tone by distance from the center: peach-white core, amber middle, coral tips.
 const barTone = (i: number) => {
   const d = Math.abs(i - MIRROR_CENTER);
@@ -94,6 +98,7 @@ const RecordingOverlay: React.FC = () => {
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
   const smoothedLevelsRef = useRef<number[]>(Array(16).fill(0));
+  const peakLevelRef = useRef<number>(AGC_FLOOR);
   // Live-text scroll-back: the text region "sticks" to the newest line while the
   // user is at the bottom; if they scroll up to read history, auto-follow pauses
   // until they scroll back down.
@@ -118,6 +123,7 @@ const RecordingOverlay: React.FC = () => {
         if (overlayState === "recording" || overlayState === "streaming") {
           setCaptureReady(false);
           smoothedLevelsRef.current = Array(16).fill(0);
+          peakLevelRef.current = AGC_FLOOR;
           setLevels(Array(WAVE_BARS).fill(0));
           setStreamText({ committed: "", tentative: "" });
         }
@@ -172,7 +178,18 @@ const RecordingOverlay: React.FC = () => {
           return prev * 0.7 + target * 0.3;
         });
         smoothedLevelsRef.current = smoothed;
-        setLevels(smoothed.slice(0, WAVE_BARS));
+        // Gold Flow auto-gain: scale by the loudest recent level, so a quiet
+        // mic still fills the pill when you talk. The floor keeps silence calm.
+        const loudest = Math.max(...smoothed.slice(0, WAVE_BARS));
+        peakLevelRef.current = Math.max(
+          AGC_FLOOR,
+          loudest,
+          peakLevelRef.current * AGC_DECAY,
+        );
+        const gain = 1 / peakLevelRef.current;
+        setLevels(
+          smoothed.slice(0, WAVE_BARS).map((v) => Math.min(1, v * gain)),
+        );
       });
 
       const unlistenStream = await events.streamTextEvent.listen((event) => {

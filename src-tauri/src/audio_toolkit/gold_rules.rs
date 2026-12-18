@@ -15,6 +15,9 @@ use regex::Regex;
 
 /// Marks a sentence end this module wrote, so the next letter gets a capital.
 const CAP: char = '\u{1}';
+/// Stands in for the dots of short abbreviations (p.m., a.m., U.S.) while the
+/// rules run, so no rule mistakes them for punctuation it may swallow.
+const ABBR_DOT: char = '\u{2}';
 
 fn re(pattern: &str) -> Regex {
     Regex::new(pattern).expect("Gold Flow rule pattern is valid")
@@ -68,6 +71,9 @@ static LIST_MARK: Lazy<Regex> = Lazy::new(|| {
     )
 });
 
+/// "p.m.", "a.m.", "e.g.", "U.S.": single letters each followed by a dot.
+static ABBREVIATION: Lazy<Regex> = Lazy::new(|| re(r"\b(?:[A-Za-z]\.){2,}"));
+
 static SPACE_BEFORE_MARK: Lazy<Regex> = Lazy::new(|| re(r"[ \t]+([,.;:?!])"));
 static REPEATED_COMMA: Lazy<Regex> = Lazy::new(|| re(r",(?:\s*,)+"));
 static COMMA_BEFORE_END: Lazy<Regex> = Lazy::new(|| re(r",\s*([.?!;:])"));
@@ -76,7 +82,10 @@ static MULTI_SPACE: Lazy<Regex> = Lazy::new(|| re(r"[ \t]{2,}"));
 /// Applies every Gold Flow rule. `remove_fillers` follows the user's
 /// filler-word switch; the other rules always run.
 pub fn apply(text: &str, remove_fillers: bool) -> String {
-    let mut out = spoken_punctuation(text);
+    let protected = ABBREVIATION.replace_all(text, |c: &regex::Captures| {
+        c[0].replace('.', &ABBR_DOT.to_string())
+    });
+    let mut out = spoken_punctuation(&protected);
     out = self_corrections(&out);
     if remove_fillers {
         out = fillers(&out);
@@ -299,7 +308,11 @@ fn tidy(text: &str) -> String {
                 .to_string()
         })
         .collect();
-    let joined = lines.join("\n");
+    // An abbreviation's dot also ends the sentence: "at 4 p.m." + "." is one dot.
+    let joined = lines
+        .join("\n")
+        .replace(&format!("{ABBR_DOT}."), &ABBR_DOT.to_string())
+        .replace(ABBR_DOT, ".");
 
     // Settle every owed capital, then drop the markers.
     let mut out = String::with_capacity(joined.len());
@@ -418,6 +431,20 @@ mod tests {
         let s = "Um, meet at 3, no wait, 4 pm comma okay question mark";
         assert_eq!(rules(s), rules(s));
         assert_eq!(rules(s), "Meet at 4 pm, okay?");
+    }
+
+    #[test]
+    fn abbreviations_keep_their_dots() {
+        // Moran's test sentence as Parakeet wrote it (2026-12-17 recording).
+        assert_eq!(
+            rules("Meet at three no wait four p.m. comma okay question mark"),
+            "Meet at four p.m., okay?"
+        );
+        assert_eq!(rules("See you at 9 a.m. period"), "See you at 9 a.m.");
+        assert_eq!(
+            rules("Ship it to the U.S. comma fast"),
+            "Ship it to the U.S., fast"
+        );
     }
 
     #[test]

@@ -169,6 +169,13 @@ impl<'a> StreamSession<'a> {
             let perf = Arc::clone(&perf);
             let app_handle = tm.app_handle.clone();
             let preview_script = PreviewScript::new(settings.chinese_script, &output_language);
+            // Gold Flow: the live text follows the same writing rules as the
+            // paste, so "comma" or "no wait" never show up as words.
+            let english = match output_language.language() {
+                Some(lang) => lang.split(&['-', '_'][..]).next() == Some("en"),
+                None => true,
+            };
+            let remove_fillers = settings.filler_word_removal_enabled;
             move |progress: StreamProgress| {
                 let mut perf = lock_perf(&perf);
                 perf.record_compute(progress.elapsed);
@@ -177,6 +184,11 @@ impl<'a> StreamSession<'a> {
                     perf.record_emit();
                     let (committed, tentative) =
                         preview_script.convert(&text.committed, &text.tentative);
+                    let committed = if english && committed.is_ascii() {
+                        crate::audio_toolkit::gold_rules::apply(&committed, remove_fillers)
+                    } else {
+                        committed
+                    };
                     emit_stream_text(&app_handle, &committed, &tentative);
                 }
                 perf.maybe_log();
