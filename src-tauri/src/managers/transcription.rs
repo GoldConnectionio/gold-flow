@@ -1,6 +1,6 @@
 use crate::audio_toolkit::chunking;
 use crate::audio_toolkit::{
-    apply_custom_words, detect_output_language, normalize_transcription_output,
+    apply_custom_words, detect_output_language, finish_sentence, normalize_transcription_output,
     remove_filler_words, OutputLanguageEvidence,
 };
 use crate::chinese_script::{chinese_variety_for_text, convert_chinese_script};
@@ -1741,7 +1741,17 @@ fn post_process_transcription_text(
         let text = normalize_transcription_output(&without_fillers);
         // Short, wordless clips often come back as just "." or "?".
         if text.chars().any(char::is_alphanumeric) {
-            text
+            // Gold Flow: close English dictation with "?" or "." when the model
+            // left the end bare (Parakeet does). Fixed rules, no AI.
+            let english = match output_language.language() {
+                Some(lang) => lang.split(&['-', '_'][..]).next() == Some("en"),
+                None => text.is_ascii(),
+            };
+            if english {
+                finish_sentence(&text)
+            } else {
+                text
+            }
         } else {
             String::new()
         }
