@@ -959,7 +959,9 @@
     "filePostProcessFailedTitle": "Przetranskrybowano bez postprocesu",
     "filePostProcessFailed": "Postproces nie został ukończony, więc transkrypcja została zapisana bez zmian.",
     "fileTranscriptionFailedTitle": "Transkrypcja pliku nie powiodła się",
-    "transcriptionFailedTitle": "Transkrypcja nie powiodła się"
+    "transcriptionFailedTitle": "Transkrypcja nie powiodła się",
+    "hotkeyMissedTitle": "Shortcut Missed, Recovered",
+    "hotkeyMissed": "Windows dropped a shortcut press, so Gold Flow caught it and started dictation anyway. If this keeps happening, try another shortcut."
   },
   "notices": {
     "errorOne": "{{n}} błąd",

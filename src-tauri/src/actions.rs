@@ -857,18 +857,21 @@ impl ShortcutAction for TranscribeAction {
                                 return;
                             }
 
-                            // Save to history if WAV was saved
-                            if wav_saved {
-                                if let Err(err) = hm.save_entry(
-                                    file_name,
-                                    transcription,
-                                    post_process,
-                                    processed.post_processed_text.clone(),
-                                    processed.post_process_prompt.clone(),
-                                    language,
-                                ) {
-                                    error!("Failed to save history entry: {}", err);
-                                }
+                            // Gold Flow: the text is saved to History before the
+                            // paste is tried, even when the audio file failed to
+                            // save, so a dictation is never lost.
+                            if !wav_saved {
+                                warn!("Audio file not saved; keeping the text in History anyway");
+                            }
+                            if let Err(err) = hm.save_entry(
+                                file_name,
+                                transcription,
+                                post_process,
+                                processed.post_processed_text.clone(),
+                                processed.post_process_prompt.clone(),
+                                language,
+                            ) {
+                                error!("Failed to save history entry: {}", err);
                             }
 
                             // The user's hook only changes what gets pasted;

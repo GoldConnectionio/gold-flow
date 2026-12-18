@@ -36,6 +36,13 @@ pub fn handle_shortcut_event(
 
     // Transcribe bindings are handled by the coordinator.
     if is_transcribe_binding(binding_id) {
+        // Gold Flow: the watchdog counts every press and drops a late event
+        // for a press it already sent on.
+        if binding_id == crate::hotkey_watchdog::WATCHED_BINDING
+            && !crate::hotkey_watchdog::on_listener_event(is_pressed)
+        {
+            return;
+        }
         if let Some(coordinator) = app.try_state::<TranscriptionCoordinator>() {
             coordinator.send_input(
                 binding_id,

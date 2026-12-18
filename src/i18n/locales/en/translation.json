@@ -959,7 +959,9 @@
     "filePostProcessFailedTitle": "Transcribed Without Post-Processing",
     "filePostProcessFailed": "Post Process didn't finish, so the transcript was saved as is.",
     "fileTranscriptionFailedTitle": "File Transcription Failed",
-    "transcriptionFailedTitle": "Transcription Failed"
+    "transcriptionFailedTitle": "Transcription Failed",
+    "hotkeyMissedTitle": "Shortcut Missed, Recovered",
+    "hotkeyMissed": "Windows dropped a shortcut press, so Gold Flow caught it and started dictation anyway. If this keeps happening, try another shortcut."
   },
   "notices": {
     "errorOne": "{{n}} error",

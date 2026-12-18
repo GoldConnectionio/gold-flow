@@ -34,6 +34,8 @@ pub enum NoticeSource {
     Dictation,
     File,
     Model,
+    /// Gold Flow hotkey watchdog: a shortcut press the key listener missed.
+    Hotkey,
 }
 
 /// The frontend maps each code to its text in `src/lib/notices.ts`.
@@ -51,6 +53,7 @@ pub enum NoticeCode {
     PostProcessFailed,
     FileTranscriptionFailed,
     FilePostProcessFailed,
+    HotkeyMissed,
 }
 
 impl NoticeCode {
@@ -66,7 +69,9 @@ impl NoticeCode {
             | Self::ModelLoadFailed
             | Self::NoModelSelected
             | Self::FileTranscriptionFailed => NoticeLevel::Error,
-            Self::PostProcessFailed | Self::FilePostProcessFailed => NoticeLevel::Warning,
+            Self::PostProcessFailed | Self::FilePostProcessFailed | Self::HotkeyMissed => {
+                NoticeLevel::Warning
+            }
         }
     }
 
@@ -85,6 +90,7 @@ impl NoticeCode {
             Self::PostProcessFailed => &strings.post_process_failed_title,
             Self::FileTranscriptionFailed => &strings.file_transcription_failed_title,
             Self::FilePostProcessFailed => &strings.file_post_process_failed_title,
+            Self::HotkeyMissed => &strings.hotkey_missed_title,
         }
     }
 }

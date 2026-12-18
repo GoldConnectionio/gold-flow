@@ -148,10 +148,11 @@ pub enum OverlayStyle {
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum ModelUnloadTimeout {
+    /// Gold Flow default: the model stays in memory so text lands fast every time.
+    #[default]
     Never,
     Immediately,
     Min2,
-    #[default]
     Min5,
     Min10,
     Min15,
@@ -188,8 +189,10 @@ pub enum ShortcutActivation {
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum ClipboardHandling {
-    #[default]
     DontModify,
+    /// Gold Flow default: the dictation stays on the clipboard, so it is never
+    /// lost when no text box had focus (Ctrl+V brings it back).
+    #[default]
     CopyToClipboard,
 }
 
@@ -578,7 +581,7 @@ fn default_model() -> String {
     "".to_string()
 }
 
-const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 3;
+const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 4;
 
 fn default_settings_schema_version() -> u32 {
     CURRENT_SETTINGS_SCHEMA_VERSION
@@ -1344,6 +1347,15 @@ fn apply_settings_migrations(
         settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
         updated = true;
     }
+    if stored_schema_version < 4 {
+        // Gold Flow consistency fixes: keep the model loaded (no cold start
+        // after a pause) and keep every dictation on the clipboard as a
+        // fallback when no text box had focus.
+        settings.model_unload_timeout = ModelUnloadTimeout::Never;
+        settings.clipboard_handling = ClipboardHandling::CopyToClipboard;
+        settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
+        updated = true;
+    }
 
     // The generic GPU choice was removed in favor of Auto or an exact device.
     // Normalize settings created by builds that exposed that short-lived option.
@@ -1696,6 +1708,13 @@ mod tests {
         // matching legacy mode rather than the new hold-or-toggle default.
         assert_eq!(settings.shortcut_activation, ShortcutActivation::Toggle);
         assert_eq!(settings.transcribe_gpu_device, None);
+        // Gold Flow schema 4: the model stays loaded and dictations stay on
+        // the clipboard, whatever the old store said.
+        assert_eq!(settings.model_unload_timeout, ModelUnloadTimeout::Never);
+        assert_eq!(
+            settings.clipboard_handling,
+            ClipboardHandling::CopyToClipboard
+        );
     }
 
     #[test]

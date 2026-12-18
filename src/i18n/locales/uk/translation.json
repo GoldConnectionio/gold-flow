@@ -959,7 +959,9 @@
     "filePostProcessFailedTitle": "Розшифровано без постобробки",
     "filePostProcessFailed": "Постобробка не завершилася, тому розшифровку збережено як є.",
     "fileTranscriptionFailedTitle": "Помилка транскрипції файлу",
-    "transcriptionFailedTitle": "Помилка транскрипції"
+    "transcriptionFailedTitle": "Помилка транскрипції",
+    "hotkeyMissedTitle": "Shortcut Missed, Recovered",
+    "hotkeyMissed": "Windows dropped a shortcut press, so Gold Flow caught it and started dictation anyway. If this keeps happening, try another shortcut."
   },
   "notices": {
     "errorOne": "{{n}} помилка",

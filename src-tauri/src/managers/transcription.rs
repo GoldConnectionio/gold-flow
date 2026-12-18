@@ -1748,7 +1748,13 @@ fn post_process_transcription_text(
                 None => text.is_ascii(),
             };
             if english {
-                finish_sentence(&text)
+                // Gold Flow writing rules: spoken punctuation, self-corrections,
+                // fillers, numbered lists. Same words in, same text out.
+                let ruled = crate::audio_toolkit::gold_rules::apply(
+                    &text,
+                    settings.filler_word_removal_enabled,
+                );
+                finish_sentence(&ruled)
             } else {
                 text
             }

@@ -959,7 +959,9 @@
     "filePostProcessFailedTitle": "Transcrit sans post-traitement",
     "filePostProcessFailed": "Le post-traitement n'a pas abouti, la transcription a donc été enregistrée telle quelle.",
     "fileTranscriptionFailedTitle": "Échec de la transcription du fichier",
-    "transcriptionFailedTitle": "Échec de la transcription"
+    "transcriptionFailedTitle": "Échec de la transcription",
+    "hotkeyMissedTitle": "Shortcut Missed, Recovered",
+    "hotkeyMissed": "Windows dropped a shortcut press, so Gold Flow caught it and started dictation anyway. If this keeps happening, try another shortcut."
   },
   "notices": {
     "errorOne": "{{n}} erreur",

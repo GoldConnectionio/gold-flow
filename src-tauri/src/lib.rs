@@ -11,6 +11,7 @@ mod clipboard;
 mod commands;
 pub mod engine_supervisor;
 mod helpers;
+mod hotkey_watchdog;
 mod input;
 mod language_detection;
 mod languages;
@@ -822,6 +823,7 @@ pub fn run(cli_args: CliArgs) {
             commands::history::update_recording_retention_period,
             helpers::clamshell::is_laptop,
             notices::get_active_notices,
+            hotkey_watchdog::get_hotkey_stats,
             notices::dismiss_notice,
             notices::dismiss_overlay_notice,
         ])
@@ -1133,6 +1135,32 @@ pub fn run(cli_args: CliArgs) {
                 let tm = devices_app_handle.state::<Arc<TranscriptionManager>>();
                 crate::managers::transcription::report_compute_devices(&tm);
                 let _ = crate::managers::transcription::get_available_accelerators(&tm);
+            });
+
+            // Gold Flow: read the physical keys beside the key listener, so a
+            // dropped shortcut press still starts dictation (Windows only).
+            hotkey_watchdog::start(app_handle.clone());
+
+            // Gold Flow: load the model and the voice detector at startup when
+            // the model is kept in memory, so the first dictation is as fast
+            // as every later one.
+            let warm_settings = settings.clone();
+            let warm_app_handle = app_handle.clone();
+            std::thread::spawn(move || {
+                if warm_settings.selected_model.is_empty()
+                    || warm_settings.model_unload_timeout
+                        != settings::ModelUnloadTimeout::Never
+                {
+                    return;
+                }
+                let tm = warm_app_handle.state::<Arc<TranscriptionManager>>();
+                if tm.initiate_model_load(false) {
+                    log::info!("Gold Flow: warming the model at startup");
+                }
+                let rm = warm_app_handle.state::<Arc<AudioRecordingManager>>();
+                if let Err(e) = rm.preload_vad() {
+                    log::debug!("Startup VAD pre-load failed: {}", e);
+                }
             });
 
             // Permission onboarding always opens the window.

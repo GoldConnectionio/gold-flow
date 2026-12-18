@@ -959,7 +959,9 @@
     "filePostProcessFailedTitle": "Đã chép lời không qua xử lý sau",
     "filePostProcessFailed": "Xử lý sau chưa hoàn tất nên bản chép lời được lưu nguyên trạng.",
     "fileTranscriptionFailedTitle": "Phiên âm tệp thất bại",
-    "transcriptionFailedTitle": "Phiên âm thất bại"
+    "transcriptionFailedTitle": "Phiên âm thất bại",
+    "hotkeyMissedTitle": "Shortcut Missed, Recovered",
+    "hotkeyMissed": "Windows dropped a shortcut press, so Gold Flow caught it and started dictation anyway. If this keeps happening, try another shortcut."
   },
   "notices": {
     "errorOne": "{{n}} lỗi",

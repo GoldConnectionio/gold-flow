@@ -58,6 +58,10 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
     title: "errors.filePostProcessFailedTitle",
     explanation: (t) => t("errors.filePostProcessFailed"),
   },
+  HotkeyMissed: {
+    title: "errors.hotkeyMissedTitle",
+    explanation: (t) => t("errors.hotkeyMissed"),
+  },
 };
 
 export const noticeDisplay = (code: NoticeCode) => NOTICE_DISPLAY[code];
