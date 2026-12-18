@@ -707,7 +707,8 @@ fn default_sound_theme() -> SoundTheme {
 }
 
 fn default_theme() -> Theme {
-    Theme::System
+    // Gold Flow: the approved look is espresso dark; users can still pick System or Light.
+    Theme::Dark
 }
 
 fn default_post_process_enabled() -> bool {
